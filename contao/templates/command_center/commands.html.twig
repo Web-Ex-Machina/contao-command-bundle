@@ -3,20 +3,83 @@
 {% block main_content %}
   <div class="tl_listing_container">
 
-    <form>
-      <fieldset>
-        <label for="commande">{{ "label" | trans}}</label>
-        <select name="commande" id="commande" required>
-          <option selected disabled value="">{{ "select_choice_command" | trans}}</option>
-          {% for key, commande in commandes %}
-            <option value="{{ key }}">{{ commande | trans}}</option>
-          {% endfor %}
-        </select>
-        <input type="submit" value="{{ "submit_button" | trans}}">
-      </fieldset>
+    {% if error %}
+      <p class="tl_error">{{ error }}</p>
+    {% endif %}
+
+    <form class="tl_form" method="get">
+      <div class="tl_formbody_edit">
+        <div class="tl_tbox">
+          <div class="widget">
+            <h3><label for="command">{{ "label" | trans }}</label></h3>
+            <select name="command" id="command" class="tl_select" required>
+              <option {{ command ? '' : 'selected' }} disabled value="">{{ "select_choice_command" | trans }}</option>
+              {% for namespace, commands in groups %}
+                <optgroup label="{{ namespace ?: ("group.global" | trans) }}">
+                  {% for name, item in commands %}
+                    <option value="{{ name }}" {{ command and command.name == name ? 'selected' : '' }}>{{ name }} - {{ item.description }}</option>
+                  {% endfor %}
+                </optgroup>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="tl_submit_container">
+        <button type="submit" class="tl_submit">{{ "choose_button" | trans }}</button>
+      </div>
     </form>
-    {% if retour %}
-      <pre style="background-color: black"><code>{{ retour |raw }}</code></pre>
+
+    {% if command %}
+      <form class="tl_form" method="post">
+        <div class="tl_formbody_edit">
+          <input type="hidden" name="REQUEST_TOKEN" value="{{ contao.request_token }}">
+          <input type="hidden" name="command" value="{{ command.name }}">
+          <div class="tl_tbox">
+            <h2 class="sub_headline">{{ command.name }}</h2>
+            <p class="tl_help tl_tip">{{ command.description }}</p>
+
+            {% for field in fields %}
+              {% set group = field.type == 'argument' ? 'arguments' : 'options' %}
+              {% set id = group ~ '_' ~ field.name %}
+              {% set secret = 'password' in field.name %}
+              {% set value = secret ? '' : values[group][field.name] ?? field.default %}
+              <div class="widget">
+                {% if field.flag %}
+                  <div class="tl_checkbox_single_container">
+                    <input type="checkbox" name="{{ group }}[{{ field.name }}]" id="{{ id }}" class="tl_checkbox" value="1" {{ (values[group][field.name] ?? false) ? 'checked' : '' }}>
+                    <label for="{{ id }}">--{{ field.name }}</label>
+                  </div>
+                {% else %}
+                  <h3><label for="{{ id }}">{{ field.type == 'option' ? '--' : '' }}{{ field.name }}{% if field.required %}<span class="mandatory">*</span>{% endif %}</label></h3>
+                  <input type="{{ secret ? 'password' : 'text' }}" name="{{ group }}[{{ field.name }}]" id="{{ id }}" class="tl_text" value="{{ value }}" {{ field.required ? 'required' : '' }}>
+                {% endif %}
+                {% if field.description or field.multiple %}
+                  <p class="tl_help tl_tip">{{ field.description }}{% if field.multiple %} ({{ "field.multiple" | trans }}){% endif %}</p>
+                {% endif %}
+              </div>
+            {% endfor %}
+
+            {% if sensitive %}
+              <div class="widget">
+                <p class="tl_error">{{ "confirm.warning" | trans }}</p>
+                <div class="tl_checkbox_single_container">
+                  <input type="checkbox" name="confirm" id="confirm" class="tl_checkbox" value="1" required>
+                  <label for="confirm">{{ "confirm.label" | trans({'%command%': command.name}) }}</label>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="tl_submit_container">
+          <button type="submit" class="tl_submit">{{ "submit_button" | trans }}</button>
+        </div>
+      </form>
+    {% endif %}
+
+    {% if result %}
+      <p class="{{ result.exitCode == 0 ? 'tl_confirm' : 'tl_error' }}">{{ "result.exit-code" | trans({'%code%': result.exitCode}) }}</p>
+      <pre style="background-color: black; color: white; padding: 1em; overflow: auto"><code>{{ result.output | raw }}</code></pre>
     {% endif %}
   </div>
 {% endblock %}

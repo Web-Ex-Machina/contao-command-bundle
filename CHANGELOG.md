@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## Unreleased
+
+### Added
+- Command list read from the installation (all visible commands, grouped by namespace)
+- Form built from each command's arguments and options
+- Confirmation required for sensitive commands (restore, migrate, password, drop, delete, SQL...)
+- Exit code shown with the output
+- Unit tests (PHPUnit)
+
+### Fixed
+- Commands now run from a POST request checked against the Contao request token (CSRF)
+- "debug fragments" and "debug router" did not run (extra space in the command name)
+- `router:match` could not get its path argument
+- Composer package name (`webexmachina/contao-command-bundle`)
+- Backend menu label and title are translated
+
+### Removed
+- Unused `CommandExecutor` service and `contao:command` console command
+- Empty settings DCA and language files
+
 ## 1.0.0 - 2025-06-02
 
 ### Added

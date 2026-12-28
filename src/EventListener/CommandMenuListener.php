@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /*
  * Command Bundle for Contao 5 Open Source CMS
- * Copyright (c) 2025-2025 Web ex Machina
+ * Copyright (c) 2025-2026 Web ex Machina
  *
  * @category ContaoBundle
  * @package  Web-Ex-Machina/contao-command-bundle
@@ -18,15 +18,16 @@ use Contao\CoreBundle\Event\ContaoCoreEvents;
 use Contao\CoreBundle\Event\MenuEvent;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use WEM\CommandBundle\Controller\BackendCommandController;
 
 #[AsEventListener(ContaoCoreEvents::BACKEND_MENU_BUILD, priority: -255)]
 final readonly class CommandMenuListener
 {
     public function __construct(
-        private RequestStack $requestStack
-    ) {
-    }
+        private RequestStack $requestStack,
+        private TranslatorInterface $translator
+    ) {}
 
     public function __invoke(MenuEvent $event): void
     {
@@ -37,19 +38,16 @@ final readonly class CommandMenuListener
             return;
         }
 
-        $contentNode = $tree->getChild('content');
-
         $node = $factory
-            ->createItem('my-module', ['route' => BackendCommandController::class])
-            ->setLabel('Commandes')
-            ->setLinkAttribute('title', 'Title')
-            ->setLinkAttribute('class', 'my-module')
+            ->createItem('wem-commands', ['route' => BackendCommandController::class])
+            ->setLabel($this->translator->trans('menu.label', [], 'CommandBundle'))
+            ->setLinkAttribute('title', $this->translator->trans('menu.title', [], 'CommandBundle'))
+            ->setLinkAttribute('class', 'wem-commands')
             ->setCurrent(
-                $this->requestStack->getCurrentRequest()
-                    ->get('_controller') === BackendCommandController::class
+                $this->requestStack->getCurrentRequest()?->get('_controller') === BackendCommandController::class
             )
         ;
 
-        $contentNode->addChild($node);
+        $tree->getChild('content')?->addChild($node);
     }
 }
