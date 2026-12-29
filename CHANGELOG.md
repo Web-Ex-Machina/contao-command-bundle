@@ -1,6 +1,10 @@
 # CHANGELOG
 
-## Unreleased
+## 2.0.0 - 2026-12-29
+
+### Breaking changes
+- Composer package renamed from `webexmachina/contao-command-bunde` to `webexmachina/contao-command-bundle`
+- `CommandExecutor` service and `contao:command` console command removed
 
 ### Added
 - Command list read from the installation (all visible commands, grouped by namespace)
@@ -13,7 +17,6 @@
 - Commands now run from a POST request checked against the Contao request token (CSRF)
 - "debug fragments" and "debug router" did not run (extra space in the command name)
 - `router:match` could not get its path argument
-- Composer package name (`webexmachina/contao-command-bundle`)
 - Backend menu label and title are translated
 
 ### Removed
