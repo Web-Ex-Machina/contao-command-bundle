@@ -1,5 +1,5 @@
 {
-    "name": "webexmachina/contao-command-bunde",
+    "name": "webexmachina/contao-command-bundle",
     "version": "1.0.0",
     "description": "Contao 5 Command Bundle.",
     "type": "contao-bundle",
@@ -22,12 +22,18 @@
             "WEM\\CommandBundle\\": "src/"
         }
     },
+    "autoload-dev":{
+        "psr-4": {
+            "WEM\\CommandBundle\\Tests\\": "tests/"
+        }
+    },
     "scripts": {
         "rector": "vendor/bin/rector p --ansi",
         "rector-dry": "vendor/bin/rector p --dry-run --ansi",
         "check-cs": "vendor/bin/ecs check --ansi",
         "fix-cs": "vendor/bin/ecs check --fix --ansi",
-        "phpstan": "vendor/bin/phpstan analyse --level max contao src tests"
+        "phpstan": "vendor/bin/phpstan analyse --level max contao src tests",
+        "test": "vendor/bin/phpunit"
     },
     "extra":{
         "contao-manager-plugin": "WEM\\CommandBundle\\ContaoManager\\Plugin"
@@ -48,6 +54,7 @@
         "contao/easy-coding-standard": "@stable",
         "rector/rector": "@stable",
         "phpstan/phpstan": "@stable",
-        "contao/contao-rector": "dev-main"
+        "contao/contao-rector": "dev-main",
+        "phpunit/phpunit": "^11.5"
     }
 }

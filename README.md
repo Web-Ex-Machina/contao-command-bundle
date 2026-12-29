@@ -10,12 +10,9 @@ This Bundle adds in the Contao 5 backend a simple interface that allows administ
 - Run common Contao and Symfony commands with a simple click
 - Interface integrated into the Contao backend
 - Restricted to administrators for security
-- Supports a wide range of commands:
-  - System information (about)
-  - Cache management (clear, warmup)
-  - Contao-specific operations (symlinks, resize-images)
-  - Debug commands for various components
-  - Environment and configuration tools
+- Lists every console command of your installation
+- Form for each command's arguments and options
+- Confirmation step for sensitive commands
 
 ## Requirements
 
@@ -44,29 +41,17 @@ It’s recommended to install the bundle directly via the Contao Manager.
 
 1. Log in to the Contao backend as an administrator
 2. Click on "Commands" in the main menu 
-3. Select the command you want to run from the dropdown list and click "Run" 
-4. The command output will be directly displayed in the browser
+3. Select the command you want to run from the dropdown list and click "Choose"
+4. Fill in its arguments and options, confirm if asked, and click "Run"
+5. The command output and exit code are displayed in the browser
 
 ## Available Commands
 
-- **System Information**
-  - About Contao: Display information about your Contao installation
+The list is read from your installation: every visible console command (Contao, Symfony and other bundles) shows up, grouped by namespace. New commands appear on their own.
 
-- **Cache Management**
-  - Empty the cache: Clear the application cache
-  - Reload the cache: Warm up the application cache
-
-- **Contao Operations**
-  - Rebuild symbolic links: Recreate symbolic links for public resources
-  - Resize images: Process images that haven't been resized yet
-
-- **Debug Commands**
-  - Multiple debug commands for inspecting various aspects of your application
-
-- **Utility Commands**
-  - Environment dump: Compile .env files to .env.local.php
-  - Container linting: Check the validity of the configuration container
-  - Router matching: Display available routes
+- Arguments and options are built from each command's definition, so commands such as `router:match` or `debug:dca` get their own fields.
+- Commands run non-interactively, from a POST request checked against the Contao request token.
+- Sensitive commands (restore, migrate, password, drop, delete, SQL...) ask for a confirmation before they run.
 
 ## Contributing
 

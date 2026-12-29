@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /*
  * Command Bundle for Contao 5 Open Source CMS
- * Copyright (c) 2025-2025 Web ex Machina
+ * Copyright (c) 2025-2026 Web ex Machina
  *
  * @category ContaoBundle
  * @package  Web-Ex-Machina/contao-command-bundle
@@ -31,7 +31,7 @@ class Plugin implements BundlePluginInterface, RoutingPluginInterface
         return [BundleConfig::create(CommandBundle::class)->setLoadAfter([ContaoCoreBundle::class])];
     }
 
-    public function getRouteCollection(LoaderResolverInterface $resolver, KernelInterface $kernel): RouteCollection|null
+    public function getRouteCollection(LoaderResolverInterface $resolver, KernelInterface $kernel): ?RouteCollection
     {
         return $resolver
             ->resolve(__DIR__ . '/../Controller', 'attribute')
